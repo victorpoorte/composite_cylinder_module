@@ -2,7 +2,7 @@ import argparse
 import os
 import glob
 
-from clt.config_utils.yaml_loader import load_config
+from classical_laminate_theory.config_utils.yaml_loader import load_config
 
 def parse_args():
     parser = argparse.ArgumentParser(description="Composite Analysis Runner")

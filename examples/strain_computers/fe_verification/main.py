@@ -2,7 +2,7 @@
 
 import os
 
-from clt import create_complete_layers, layer_to_laminate_layer
+from classical_laminate_theory import create_complete_layers, layer_to_laminate_layer
 from config_utils.cylinder_config import CompositeCylinderConfig
 from vessel_analysis.runner import run_from_yaml
 from strain_computers.thick_walled import compute_through_thickness_strains, VesselFactory

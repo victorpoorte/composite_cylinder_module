@@ -1,6 +1,6 @@
 from dataclasses import dataclass
-from clt.config_utils.config_schema import CLTConfig, _min_max_step_dict_to_array
-from clt.clt.failure_analysis.failure_analyser import FailureAnalyser
+from classical_laminate_theory.config_utils.config_schema import CLTConfig, _min_max_step_dict_to_array
+from classical_laminate_theory.clt.failure_analysis.failure_analyser import FailureAnalyser
 from common.load import Load
 from strain_computers.computer_protocol import PressureVesselStrainComputerAdapter
 

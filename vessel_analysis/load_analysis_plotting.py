@@ -1,7 +1,7 @@
 from typing import Protocol
 import numpy as np
 
-from clt.clt.failure_criteria.failure_criterion_protocol import FailureMode, FailureType
+from classical_laminate_theory.clt.failure_criteria.failure_criterion_protocol import FailureMode, FailureType
 from plotting import SingleFigure, Axis, SingleLine
 
 import matplotlib.pyplot as plt

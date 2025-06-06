@@ -1,8 +1,8 @@
 
 from typing import Protocol
-from clt import create_complete_layers, Lamina
+from classical_laminate_theory import create_complete_layers, Lamina
 
-from clt.clt.layering_strategies import LaminateLayerStrategy
+from classical_laminate_theory.clt.layering_strategies import LaminateLayerStrategy
 from strain_computers.thick_walled.tubes.layering_strategies import FilamentWoundStrategy
 
 

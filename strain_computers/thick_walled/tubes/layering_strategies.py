@@ -2,7 +2,7 @@ from abc import abstractmethod
 from dataclasses import dataclass, field
 from typing import Protocol
 
-from clt import create_complete_layers
+from classical_laminate_theory import create_complete_layers
 
 
 class Lamina(Protocol):

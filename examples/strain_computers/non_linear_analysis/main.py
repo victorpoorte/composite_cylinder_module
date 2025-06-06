@@ -2,7 +2,7 @@ import os
 
 import numpy as np
 
-from clt import MaterialFactory
+from classical_laminate_theory import MaterialFactory
 from plotting import SingleLine, SingleFigure, Axis
 from strain_computers.computer_factory import StrainComputerFactory
 from common import Load, LayeringStrategyFactory

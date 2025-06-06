@@ -1,7 +1,7 @@
 from abc import abstractmethod
 from typing import Protocol
 
-from clt.clt.strain_computers import ClassicalLaminateTheoryComputer
+from classical_laminate_theory.clt.strain_computers import ClassicalLaminateTheoryComputer
 from .thick_walled import (
     LinearThickWalledStrainComputer,
     NonLinearThickWalledStrainComputer,

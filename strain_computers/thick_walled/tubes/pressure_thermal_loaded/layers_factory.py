@@ -2,7 +2,7 @@ import numpy as np
 
 from typing import Protocol
 from .layers import Case1Layer, Case2Layer, Case3Layer, TubeLayer
-from clt import LaminateLayer
+from classical_laminate_theory import LaminateLayer
 
 class Layer(Protocol):
     thickness: float

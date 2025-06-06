@@ -2,7 +2,7 @@
 import os
 import numpy as np
 
-from clt import create_complete_layers, layer_to_laminate_layer
+from classical_laminate_theory import create_complete_layers, layer_to_laminate_layer
 from config_utils.cylinder_config import CompositeCylinderConfig
 from plotting import SingleLine, SingleFigure, Axis
 

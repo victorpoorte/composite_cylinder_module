@@ -2,7 +2,7 @@ from dataclasses import dataclass
 import numpy as np
 
 from common import Load
-from clt import ClassicalLaminateTheoryComputer, TraditionalLaminateFactory
+from classical_laminate_theory import ClassicalLaminateTheoryComputer, TraditionalLaminateFactory
 
 from ..computer_protocol import PressureVesselStrainComputer, Layer
 

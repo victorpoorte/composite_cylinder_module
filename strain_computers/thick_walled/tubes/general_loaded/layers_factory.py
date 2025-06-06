@@ -2,7 +2,7 @@ from typing import Protocol
 
 import numpy as np
 
-from clt import layer_to_laminate_layer
+from classical_laminate_theory import layer_to_laminate_layer
 
 
 from .layers import Case1Layer, Case2Layer, Case3Layer, TubeLayer

@@ -5,7 +5,7 @@ from typing import Protocol
 
 import numpy as np
 
-from clt import create_complete_layers
+from classical_laminate_theory import create_complete_layers
 from ..non_linear_solution_methods.non_linear_solution_methods.convergence_checkers import ForceResidualConvergence
 from ..non_linear_solution_methods.non_linear_solution_methods.newton_raphson_with_residuals import NewtonRaphsonWithResiduals
 from .thick_tube_strain_computer_protocol import ThickWalledStrainComputer
