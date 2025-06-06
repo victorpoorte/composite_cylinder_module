@@ -1,0 +1,44 @@
+settings:
+  layering_strategy: "Wound"
+  strain_computers: "thick_walled_linear"
+  failure_criteria: "Puck"
+  failure_strategies: "first_ply_failure"
+
+geometry:
+  inner_radius: 1.0
+  thickness:
+    min: 0.0001
+    max: 0.3
+    step: 0.0025
+
+laminate:
+  degrees: True
+  angles:
+    min: 0
+    max: 90
+    step: 1
+
+material: T300/N5208
+
+loading:
+  inner_pressure: 100.0e+05 # Pa (e+05 corresponds to bar)
+  outer_pressure: 0
+  axial_load: 0
+  reference_temperature: 293  # K
+  operating_temperature: 293  # K
+
+plotting:
+  axis:
+    x:
+      min: 0
+      max: 300
+      step: 50
+      label: "Total Thickness [mm]"
+      scale: 1.0e+03
+    y:
+      min: 0
+      max: 90
+      step: 15
+      label: Winding Angle [$^\circ$]
+  levels: [0.5, 1.0, 2.0, 4.0, 6.0, 10.0]
+  
