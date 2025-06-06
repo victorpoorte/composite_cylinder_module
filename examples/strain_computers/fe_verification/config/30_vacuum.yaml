@@ -1,0 +1,10 @@
+include_common: "common.yaml"
+
+laminate:
+  angles: [30, -30]
+
+loading:
+  outer_pressure: 100000
+
+fe_simulation:
+  path: "30_vacuum"

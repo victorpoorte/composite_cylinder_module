@@ -1,0 +1,30 @@
+loading:
+  inner_pressure: 0
+  outer_pressure: 0
+  operating_temperature: 0
+  reference_temperature: 0
+  axial_load: 0
+
+laminate:
+  degrees: True
+  symmetric: True
+
+material: "T300/934"
+
+geometry:
+  inner_radius: 0.05
+  thickness: 0.0005
+  degrees: True
+
+plotting:
+  axis:
+    x:
+      min: 0
+      max: 1.0
+      step: 0.2
+      label: R [-]
+    y:
+      min: null
+      max: null     
+      step: null
+      label: Strain [-]

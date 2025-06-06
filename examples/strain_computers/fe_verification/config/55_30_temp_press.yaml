@@ -1,0 +1,11 @@
+include_common: "common.yaml"
+
+laminate:
+  angles: [55, -55, 30, -30]
+
+loading:
+  inner_pressure: 10000000
+  operating_temperature: -500
+
+fe_simulation:
+  path: "55_30_temp_press"

@@ -1,0 +1,10 @@
+include_common: "common.yaml"
+
+laminate:
+  angles: [55, -55]
+
+loading:
+  inner_pressure: 10000000
+
+fe_simulation:
+  path: "55_press"
