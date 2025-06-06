@@ -1,0 +1,49 @@
+settings:
+  failure_criteria:
+    - "Tsai-Wu"
+  strain_computers:
+    - "thin_walled_linear"
+    - "thick_walled_linear"
+  failure_strategies:
+    - "first_ply_failure"
+  layering_strategy: "Wound"
+
+geometry:
+  inner_radius: 1.0
+  degrees: True
+
+laminate:
+  degrees: True
+  angles:
+    min: 0
+    max: 90
+    step: 1.0
+  
+plotting:
+  axis:
+    y:
+      min: 0
+      max: 18
+      step: 2
+      label: $P_{burst}(\alpha)/P_{burst}(0^\circ)$
+      normalise: True
+
+material:
+  name: "T300/N5208"
+  E1: 181.0e+09
+  E2: 10.3e+09
+  v12: 0.28
+  G12: 7.17e+09
+  v23: 0.28
+  G23: 7.17e+09
+  alpha1: 0.02e-06
+  alpha2: 22.5e-06
+  density: 1.6e-06
+  failure:
+    - temperature: 0
+      failure:
+        X_t: 1500.0e+06
+        X_c: -1500.0e+06
+        Y_t: 40.0e+06
+        Y_c: -146.0e+06
+        S: 68.0e+06

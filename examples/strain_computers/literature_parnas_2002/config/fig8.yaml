@@ -1,0 +1,22 @@
+include_common: "common.yaml"
+
+plotting:
+  type: "thickness"
+  axis:
+    x:
+      min: 0.05
+      max: 0.4
+      step: 0.05
+      label: Thickness [m]
+    # y:
+    #   min: 0
+    #   max: 18
+    #   step: 2
+    #   label: $P_{burst}(\alpha)/P_{burst}(0^\circ)$
+    #   normalise: True
+
+geometry:
+  thickness:
+    min: 0.05
+    max: 0.40
+    step: 0.05

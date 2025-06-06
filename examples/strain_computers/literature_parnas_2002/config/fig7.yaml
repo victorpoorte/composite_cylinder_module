@@ -1,0 +1,20 @@
+include_common: "common.yaml"
+
+plotting:
+  type: "winding_angle"
+  axis:
+    x:
+      min: 0.0
+      max: 90.0
+      step: 15.0
+      label: Winding Angle [$^\circ$]
+    # y:
+    #   min: 0
+    #   max: 18
+    #   step: 2
+    #   label: $P_{burst}(\alpha)/P_{burst}(0^\circ)$
+    #   normalise: True
+
+geometry:
+  thickness: 1.40
+  
