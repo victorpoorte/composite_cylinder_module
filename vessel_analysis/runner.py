@@ -2,7 +2,7 @@ import argparse
 import os
 import glob
 
-from classical_laminate_theory.config_utils.yaml_loader import load_config
+from classical_laminate_theory.clt.config_utils.yaml_loader import load_config
 
 def parse_args():
     parser = argparse.ArgumentParser(description="Composite Analysis Runner")
@@ -29,11 +29,13 @@ def run_from_yaml(main_func, base_path):
 
 
     for config_path in args.config:
+
+        # Common should not be run as a file
         if "common.yaml" in config_path:
             continue
 
-        config = load_config(config_path)
         print(f"Currently running: {config_path}")
+        config = load_config(config_path)
         figures = main_func(config)
 
         # Normalize to a list

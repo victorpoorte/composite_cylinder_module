@@ -86,7 +86,7 @@ def add_fe_data_to_plot(
         for i, label in enumerate(STRAIN_LABELS)
     ]
     figure.add_data(fe_lines[:3] + [fe_lines[-1]])
-    figure.create_legend(STRAIN_LABELS[:3] + [STRAIN_LABELS[-1]])
+    figure._create_legend(STRAIN_LABELS[:3] + [STRAIN_LABELS[-1]])
 
     return figure
 
