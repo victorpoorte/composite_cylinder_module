@@ -17,14 +17,3 @@ package-dir = { "" = "src" }
 [tool.setuptools.packages.find]
 where = ["src"]
 include = ["composite_cylinder_module*"]
-
-[build-system]
-requires = ["setuptools>=61", "wheel"]
-build-backend = "setuptools.build_meta"
-
-[tool.setuptools.dynamic]
-version = { attr = "composite_cylinder_module.__version__" }
-
-[tool.setuptools.dependencies]
-classical-laminate-theory = { git = "https://github.com/victorpoorte/classical_laminate_theory.git" }
-my-plotting = { git = "https://github.com/victorpoorte/plotting.git" }
