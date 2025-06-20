@@ -1,0 +1,30 @@
+[project]
+name = "composite-cylinder-module"
+version = "0.1.0"
+description = "Composite pressure vessel modeling tools"
+authors = [
+  { name = "Victor Kees Poorte"}
+]
+readme = "README.md"
+requires-python = ">=3.10"
+
+[project.urls]
+Repository = "https://github.com/victorpoorte/composite_cylinder_module"
+
+[tool.setuptools]
+package-dir = { "" = "src" }
+
+[tool.setuptools.packages.find]
+where = ["src"]
+include = ["composite_cylinder_module*"]
+
+[build-system]
+requires = ["setuptools>=61", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools.dynamic]
+version = { attr = "composite_cylinder_module.__version__" }
+
+[tool.setuptools.dependencies]
+classical-laminate-theory = { git = "https://github.com/victorpoorte/classical_laminate_theory.git" }
+my-plotting = { git = "https://github.com/victorpoorte/plotting.git" }
