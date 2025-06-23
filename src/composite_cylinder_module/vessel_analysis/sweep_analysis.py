@@ -1,5 +1,5 @@
 
-from src.composite_cylinder_module.interfaces.protocols import CompositeCylinderConfig, Load
+from ..interfaces.protocols import CompositeCylinderConfig, Load
 
 def run_winding_angle_study(config: CompositeCylinderConfig, load: Load):
 
