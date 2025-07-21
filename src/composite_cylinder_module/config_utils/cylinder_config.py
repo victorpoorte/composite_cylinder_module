@@ -50,9 +50,29 @@ class GeometryConfig:
 class VesselLoadingConfig:
     _config: dict
 
+    # Sometimes the loads for the inner and outer vessel are defined
+    INNER = "inner"
+    OUTER = "outer"
+
     def __post_init__(self):
+
+        if self._is_inner_and_outer_loads():
+            self._unpack_inner_and_outer_loads()
+
+            return None
+        
+        self._unpack_single_load()
+
+    def _unpack_single_load(self):
         if self._config is not None:
             self.load = Load(**self._config)
+
+    def _unpack_inner_and_outer_loads(self):
+        self.inner = Load(**self._config[self.INNER])
+        self.outer = Load(**self._config[self.OUTER])
+
+    def _is_inner_and_outer_loads(self):
+        return self.INNER in self._config and self.OUTER in self._config
 
 @dataclass
 class PlottingConfig:
