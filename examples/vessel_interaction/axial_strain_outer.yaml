@@ -1,0 +1,16 @@
+include_common: common.yaml
+
+shell_to_analyse: "outer"
+
+plotting:
+  axis:
+    x:
+      min: 0
+      max: 90
+      step: 10
+      label: Winding Angle [$^\circ$]
+    y:
+      min: -0.0008
+      max: 0.0004
+      step: 0.0002
+      label: Axial Strain [-]
