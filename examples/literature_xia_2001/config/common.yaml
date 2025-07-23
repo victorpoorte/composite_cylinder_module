@@ -6,10 +6,6 @@ laminate:
   degrees: True
 
 loading:
-  operating_temperature: 0
-  reference_temperature: 0
   inner_pressure: 10000000
-  outer_pressure: 0
-  axial_load: 0
 
 material: "T300/934"

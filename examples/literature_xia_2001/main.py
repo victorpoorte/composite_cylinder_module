@@ -15,18 +15,20 @@ def main(config_dict: str):
     config = CompositeCylinderConfig(config_dict)
 
     # Define vessel loading
-    loading = config.loading.load
+    loading = config.loading.default
 
     vessel_factory = VesselFactory()
 
     # This could be a location to include the layering strategy
+    laminate = config.laminate.default
+
     layers = create_complete_layers(
-        config.laminate.angles,
-        config.geometry.thickness,
-        config.material.material,
-        config.laminate.degrees,
+        laminate.angles,
+        config.geometry.default.thickness,
+        config.material.default,
+        laminate.degrees,
     )
-    tube = vessel_factory.create_vessel(config.geometry.inner_radius, layers)
+    tube = vessel_factory.create_vessel(config.geometry.default.inner_radius, layers)
 
     # Range for radius plotting and data point sampling
     solution = tube.compute_solution_vector(loading)
@@ -44,7 +46,7 @@ def main(config_dict: str):
         i, tube_layer = tube.get_layers(radius)
         laminate_layer = laminate_layers[i]
         global_strain = tube_layer.compute_global_strain_vector(
-            radius, i, solution, config.loading.load.temperature_delta
+            radius, i, solution, config.loading.default.temperature_delta
         )
 
         global_stresses[:, j] = (

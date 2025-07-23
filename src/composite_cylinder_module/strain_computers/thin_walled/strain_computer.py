@@ -8,7 +8,7 @@ from ..computer_adapter import PressureVesselStrainComputer, Layer
 
 @dataclass
 class LaminateLoad(Load):
-    radius: float
+    radius: float = 0
 
     @property
     def pressure_difference(self):

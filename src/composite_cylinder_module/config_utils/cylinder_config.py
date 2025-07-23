@@ -1,78 +1,70 @@
-from dataclasses import dataclass
-from classical_laminate_theory.config_utils.config import CLTConfig, _min_max_step_dict_to_array
-from classical_laminate_theory.config_utils.config import SettingsConfig
+import itertools
 
-from ..common import Load, LayeringStrategyFactory
+from dataclasses import dataclass
+from classical_laminate_theory.config_utils.config import CLTConfig, LaminateConfig, _min_max_step_dict_to_array, Sweepable
+from classical_laminate_theory.config_utils.config import SettingsConfig
+from classical_laminate_theory.failure_criteria.factory import FailureCriteriaFactory
+from classical_laminate_theory.failure_analysis.failure_strategy import FailureStrategyInitialiserFactory
+from classical_laminate_theory.material_degraders.factory import MaterialDegraderFactory
+
+from ..common import Load, LayeringStrategyFactory, TankGeometry
 from classical_laminate_theory.failure_analysis.failure_analyser import FailureAnalyser
 from ..strain_computers import PressureVesselStrainComputerAdapter, StrainComputerFactory
 
+
+
+
+
+def expand_config_combinations(base_config: dict) -> list[dict]:
+    sweep_values = {}
+    static_values = {}
+
+    for key, val in base_config.items():
+        if isinstance(val, dict) and {"min", "max", "step"} <= set(val.keys()):
+            sweep_values[key] = _min_max_step_dict_to_array(val)
+        else:
+            static_values[key] = val
+
+    if not sweep_values:
+        return [base_config]  # No sweep — return as-is
+
+    keys = list(sweep_values.keys())
+    combos = list(itertools.product(*sweep_values.values()))
+
+    expanded = []
+    for combo in combos:
+        sweep_part = dict(zip(keys, combo))
+        full = {**static_values, **sweep_part}
+        expanded.append(full)
+
+    return expanded
+
+
+class Sweepable(Sweepable):
+    initialiser: callable
+
+    @property
+    def values(self):
+        return [
+            self.initialiser(**flat_config)
+            for cfg in self._config
+            for flat_config in expand_config_combinations(cfg)
+        ]
+
+class GeometryConfig(Sweepable):
+    initialiser = TankGeometry
+
+
+class VesselLoadingConfig(Sweepable):
+    initialiser = Load
+
+
 @dataclass
-class GeometryConfig:
-    _config: dict
+class FigureSettings:
+    axis: dict
+    levels: list
 
-    INNER_RADIUS = "inner_radius"
-    THICKNESS = "thickness"
-    HOOP_THICKNESS = "hoop_thickness"
 
-    def __post_init__(self):
-        self._unpack_radius()
-        self._unpack_thickness()
-        self._unpack_hoop_thickness()
-
-    def _unpack_radius(self):
-        self.inner_radius = self._config.get(self.INNER_RADIUS)
-
-        return self.inner_radius
-
-    def _unpack_thickness(self):
-        self.thickness = self._config.get(self.THICKNESS)
-
-        if isinstance(self.thickness, float):
-            return self.thickness
-        
-        if isinstance(self.thickness, dict):
-            self.thickness = _min_max_step_dict_to_array(self.thickness)
-
-            return self.thickness
-        
-    def _unpack_hoop_thickness(self):
-        self.hoop_thickness = self._config.get(self.HOOP_THICKNESS)
-
-        if isinstance(self.hoop_thickness, float):
-            return self.hoop_thickness
-        
-        if isinstance(self.hoop_thickness, dict):
-            self.hoop_thickness = _min_max_step_dict_to_array(self.hoop_thickness)
-
-            return self.hoop_thickness
-        
-@dataclass
-class VesselLoadingConfig:
-    _config: dict
-
-    # Sometimes the loads for the inner and outer vessel are defined
-    INNER = "inner"
-    OUTER = "outer"
-
-    def __post_init__(self):
-
-        if self._is_inner_and_outer_loads():
-            self._unpack_inner_and_outer_loads()
-
-            return None
-        
-        self._unpack_single_load()
-
-    def _unpack_single_load(self):
-        if self._config is not None:
-            self.load = Load(**self._config)
-
-    def _unpack_inner_and_outer_loads(self):
-        self.inner = Load(**self._config[self.INNER])
-        self.outer = Load(**self._config[self.OUTER])
-
-    def _is_inner_and_outer_loads(self):
-        return self.INNER in self._config and self.OUTER in self._config
 
 @dataclass
 class PlottingConfig:
@@ -99,20 +91,35 @@ class PlottingConfig:
 class CompositeCylinderConfig(CLTConfig):
     GEOMETRY = "geometry"
     PLOTTING = "plotting"
+    SHELLS = "shells"
 
     def __post_init__(self):
-        super().__post_init__()
-
+        # self._unpack_laminate()
         self._unpack_geometry()
+        self._unpack_settings()
+        self._unpack_material()
         self._unpack_plotting()
+
+        if self.SHELLS in self._config:
+            self.shells = ShellsConfig(self._config[self.SHELLS])
+        else:
+            self._unpack_laminate()
+            self._unpack_loading()
+        
         return None
     
     def _unpack_settings(self):
 
+        factory_map = {
+            "failure_criteria": FailureCriteriaFactory(),
+            "layering_strategy": LayeringStrategyFactory(),
+            "strain_computers": StrainComputerFactory(),
+            "failure_strategies": FailureStrategyInitialiserFactory(),
+            "material_degrader": MaterialDegraderFactory(),
+        }
+
         self.settings = SettingsConfig(
-            self._config.get(self.SETTINGS),
-            layering_factory=LayeringStrategyFactory(),
-            strain_computer_factory=StrainComputerFactory()
+            self._config.get(self.SETTINGS), factory_map=factory_map
         )
         return 
     
@@ -142,6 +149,36 @@ class CompositeCylinderConfig(CLTConfig):
     
     def _unpack_loading(self):
         self.loading = VesselLoadingConfig(self._config.get(self.LOADING))
+
+# TODO: Good morning Victor :)
+# * refactor the figure classes, make a FigureSettings class or something
+# * refactor the Settings classes, should also be done in CLT
+# * refactor the general config classes
+
+# TODO: this here under needs complete reshaping, see chat
+
+@dataclass
+class ShellConfig:
+    geometry: GeometryConfig
+    laminate: LaminateConfig
+    loading: VesselLoadingConfig
+
+    @classmethod
+    def from_dict(cls, config: dict):
+        return cls(
+            geometry=GeometryConfig(config.get("geometry", {})),
+            loading=VesselLoadingConfig(config.get("loading", {})),
+            laminate=LaminateConfig(config.get("laminate", {})),
+        )
+
+
+@dataclass
+class ShellsConfig:
+    _config: dict
+
+    def __post_init__(self):
+        self.inner = ShellConfig.from_dict(self._config.get("inner", {}))
+        self.outer = ShellConfig.from_dict(self._config.get("outer", {}))
 
 # End
         
