@@ -1,24 +1,47 @@
 import os
 from src.composite_cylinder_module.common import Load
 from src.composite_cylinder_module.config_utils import CompositeCylinderConfig
-from src.composite_cylinder_module.vessel_analysis import run_from_yaml
-from src.composite_cylinder_module.vessel_analysis import plot_burst_pressure, run_thickness_study, run_winding_angle_study
+from src.composite_cylinder_module.vessel_analysis import plot_burst_pressure, run_thickness_study, run_winding_angle_study, run_from_yaml
 
 def main(config: dict):
 
 
     config_class = CompositeCylinderConfig(config)
 
+
+    analysers = config_class.create_analysers()
+    layering_strategy = config_class.settings.layering_strategy_factory.create(
+        config_class.laminate.get_sweep_layering_strategy()
+    )
+    angles = config_class.laminate.get_sweep_angles()
+    
+    material = config_class.material.get(
+        config_class.laminate.get_sweep_material_name()
+        )
+    degrees = config_class.laminate.get_sweep_degrees()
+
     load = Load(inner_pressure=1.1, outer_pressure=0, axial_load=0, operating_temperature=0, reference_temperature=0)
 
-    plot_type = config["plotting"]["type"]
-    analysis_func = run_winding_angle_study if plot_type == "winding_angle" else run_thickness_study
+    plotting_type_map = {
+        "winding_angle": {
+            "func": run_winding_angle_study,
+            "args": [angles, config_class.laminate.default.layer_thicknesses[0], material, degrees, analysers, layering_strategy, load],
+            "x": angles
+        },
+        "thickness": {
+            "func": run_thickness_study,
+            "args": [angles, config_class.laminate.get_sweep_thicknesses(), material, degrees, analysers, layering_strategy, load],
+            "x": config_class.laminate.get_sweep_thicknesses()
+        }
+    }
 
-    x_vals, results = analysis_func(config_class, load)
+    plot_type = config["plotting"]["type"]
+    plot_info = plotting_type_map[plot_type]
+    results = plot_info["func"](*plot_info["args"])
 
     
     return plot_burst_pressure(
-        x_vals,
+        plot_info["x"],
         results,
         config_class.plotting.x,
         config_class.plotting.y,

@@ -15,6 +15,6 @@ plotting:
     #   label: $P_{burst}(\alpha)/P_{burst}(0^\circ)$
     #   normalise: True
 
-geometry:
-  thickness: 1.40
+laminate:
+  layer_thicknesses: 0.40
   

@@ -4,15 +4,17 @@ settings:
   strain_computers:
     - "thin_walled_linear"
     - "thick_walled_linear"
+    - "thick_walled_non_linear"
   failure_strategies:
     - "first_ply_failure"
-  layering_strategy: "Wound"
 
 geometry:
   inner_radius: 1.0
   degrees: True
 
 laminate:
+  material_names: "T300/N5208"
+  layering_strategy: "Wound"
   degrees: True
   angles:
     min: 0

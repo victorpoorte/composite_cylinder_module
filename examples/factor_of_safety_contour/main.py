@@ -7,7 +7,19 @@ def main(config: dict):
 
     config: CompositeCylinderConfig = CompositeCylinderConfig(config)
 
-    thicknesses, angles, factors, modes = run_thickness_winding_angle_study(config)
+    analyser = config.create_analysers()[""]
+    strategy = config.settings.layering_strategy_factory.create(
+        config.laminate.get_sweep_layering_strategy()
+    )
+    angles = config.laminate.get_sweep_angles()
+    thicknesses = config.laminate.get_sweep_thicknesses()
+    material = config.material.get(
+        config.laminate.get_sweep_material_name()
+        )
+    degrees = config.laminate.get_sweep_degrees()
+    load = config.loading.default
+
+    factors, modes = run_thickness_winding_angle_study(angles, thicknesses, material, degrees, analyser, strategy, load)
 
     fig = plot_winding_angle_thickness_contour(
         factors,

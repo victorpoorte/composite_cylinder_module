@@ -1,45 +1,50 @@
 
-from ..interfaces.protocols import CompositeCylinderConfig, Load
+from typing import Protocol
 
-def run_winding_angle_study(config: CompositeCylinderConfig, load: Load):
+class Lamina(Protocol): ...
 
-    analysers = config.create_analysers()
-    angles = config.laminate.angles
+class Analyser(Protocol):
+    def analyse(self): ...
 
-    vessel_configurations = [
-        config.settings.layering_strategy.create_complete_layers(
-            angle,
-            config.geometry.thickness,
-            config.material.material,
-            degrees=config.laminate.degrees,
-        )
-        for angle in angles
-    ]
+    def compute_critical_factor(self): ...
+
+class Strategy(Protocol):
+    def create_complete_layers(self): ...
+
+class Load(Protocol): ...
+
+
+def run_winding_angle_study(angles: list[float], thickness: float, material: Lamina, degrees: bool, analysers: dict[str, Analyser], layering_strategy: Strategy, load: Load):
 
     results = {
         key: [
-            analyser.analyse(layers, load).last_load.inner_pressure
-            for layers in vessel_configurations
+            analyser.analyse(
+                layering_strategy.create_complete_layers(
+                    angle,
+                    [thickness],
+                    [material],
+                    degrees=degrees,
+                ),
+                load
+            ).last_load.inner_pressure
+            for angle in angles
         ]
         for key, analyser in analysers.items()
     }
 
-    return angles, results
+    return results
 
-def run_thickness_study(config_class: CompositeCylinderConfig, load: Load):
-    analysers = config_class.create_analysers()
-    thicknesses = config_class.geometry.thickness
-    angles = config_class.laminate.angles
+def run_thickness_study(angles: list[float], thicknesses: list[float], material: Lamina, degrees: bool, analysers: dict[str, Analyser], layering_strategy: Strategy, load: Load):
 
     results = {
         key: [
             max(
                 analyser.analyse(
-                    config_class.settings.layering_strategy.create_complete_layers(
+                    layering_strategy.create_complete_layers(
                         angle,
-                        thickness,
-                        config_class.material.material,
-                        degrees=config_class.laminate.degrees,
+                        [thickness],
+                        [material],
+                        degrees=degrees,
                     ),
                     load
                 ).last_load.inner_pressure
@@ -48,28 +53,25 @@ def run_thickness_study(config_class: CompositeCylinderConfig, load: Load):
         for key, analyser in analysers.items()
     }
 
-    return thicknesses, results
+    return results
 
-def run_thickness_winding_angle_study(config: CompositeCylinderConfig):
-    
-    analyser = config.create_analysers()[""]
-    strategy = config.settings.layering_strategy
-    load = config.loading.load
+
+def run_thickness_winding_angle_study(angles: list[float], thicknesses: list[float], material: Lamina, degrees: bool, analyser: Analyser, layering_strategy: Strategy, load: Load) -> tuple[list[list[float]], list[list[float]]]:
 
     results = [
         [
             analyser.compute_critical_factor(
-                strategy.create_complete_layers(
+                layering_strategy.create_complete_layers(
                     angle,
-                    thickness,
-                    config.material.material,
-                    config.laminate.degrees
+                    [thickness],
+                    [material],
+                    degrees,
                 ),
                 load
             )
-            for thickness in config.geometry.thickness
+            for thickness in thicknesses
         ]
-        for angle in config.laminate.angles
+        for angle in angles
     ]
 
     safety_factors = [
@@ -82,5 +84,7 @@ def run_thickness_winding_angle_study(config: CompositeCylinderConfig):
         for row in results
     ]
 
-    return config.geometry.thickness, config.laminate.angles, safety_factors, failure_modes
+    return safety_factors, failure_modes
+
+
 

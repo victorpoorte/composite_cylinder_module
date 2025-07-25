@@ -8,10 +8,6 @@ from .tubes.general_loaded.tube_factory import (
     VesselFactory,
 )
 from .tubes.general_loaded.tube import Tube
-from .tubes.layering_strategies import (
-    LaminatedStrategy,
-    FilamentWoundStrategy,
-)
 from .strain_computers.linear_strain_computer import (
     LinearThickWalledStrainComputer,
 )

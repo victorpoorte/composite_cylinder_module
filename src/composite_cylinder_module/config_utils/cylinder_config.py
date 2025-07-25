@@ -1,7 +1,7 @@
 import itertools
 
 from dataclasses import dataclass
-from classical_laminate_theory.config_utils.config import CLTConfig, LaminateConfig, _min_max_step_dict_to_array, Sweepable
+from classical_laminate_theory.config_utils.config import CLTConfig, _min_max_step_dict_to_array, Sweepable
 from classical_laminate_theory.config_utils.config import SettingsConfig
 from classical_laminate_theory.failure_criteria.factory import FailureCriteriaFactory
 from classical_laminate_theory.failure_analysis.failure_strategy import FailureStrategyInitialiserFactory
@@ -12,58 +12,43 @@ from classical_laminate_theory.failure_analysis.failure_analyser import FailureA
 from ..strain_computers import PressureVesselStrainComputerAdapter, StrainComputerFactory
 
 
+def _unpack_item(hoop_thickness):
+    if isinstance(hoop_thickness, dict):
+        hoop_thickness = _min_max_step_dict_to_array(hoop_thickness)
+        return hoop_thickness
 
-
-
-def expand_config_combinations(base_config: dict) -> list[dict]:
-    sweep_values = {}
-    static_values = {}
-
-    for key, val in base_config.items():
-        if isinstance(val, dict) and {"min", "max", "step"} <= set(val.keys()):
-            sweep_values[key] = _min_max_step_dict_to_array(val)
-        else:
-            static_values[key] = val
-
-    if not sweep_values:
-        return [base_config]  # No sweep — return as-is
-
-    keys = list(sweep_values.keys())
-    combos = list(itertools.product(*sweep_values.values()))
-
-    expanded = []
-    for combo in combos:
-        sweep_part = dict(zip(keys, combo))
-        full = {**static_values, **sweep_part}
-        expanded.append(full)
-
-    return expanded
-
-
-class Sweepable(Sweepable):
-    initialiser: callable
-
-    @property
-    def values(self):
-        return [
-            self.initialiser(**flat_config)
-            for cfg in self._config
-            for flat_config in expand_config_combinations(cfg)
-        ]
-
-class GeometryConfig(Sweepable):
-    initialiser = TankGeometry
-
-
-class VesselLoadingConfig(Sweepable):
-    initialiser = Load
+    return hoop_thickness
+    
 
 
 @dataclass
-class FigureSettings:
-    axis: dict
-    levels: list
+class GeometryConfig:
+    _config: dict
 
+    INNER_RADIUS = "inner_radius"
+    THICKNESS = "thickness"
+    HOOP_THICKNESS = "hoop_thickness"
+
+    def __post_init__(self):
+        self._unpack_radius()
+
+    def _unpack_radius(self):
+        self.inner_radius = _unpack_item(self._config.get(self.INNER_RADIUS))
+
+        return self.inner_radius
+    
+        
+@dataclass
+class VesselLoadingConfig(Sweepable):
+    _config: dict
+
+    def __post_init__(self):
+        super().__post_init__()
+        self.loads = [Load(**cfg) for cfg in self._config if cfg is not None]
+
+    @property
+    def values(self):
+        return self.loads
 
 
 @dataclass
@@ -88,40 +73,30 @@ class PlottingConfig:
         self.display_failure_colours = self._config.get(self.DISPLAY_FAILURE_COLOURS, False)
         self.display_failure_transitions = self._config.get(self.DISPLAY_FAILURE_TRANSITIONS, False)
 
+
 class CompositeCylinderConfig(CLTConfig):
     GEOMETRY = "geometry"
     PLOTTING = "plotting"
     SHELLS = "shells"
 
     def __post_init__(self):
-        # self._unpack_laminate()
+        super().__post_init__()
         self._unpack_geometry()
         self._unpack_settings()
         self._unpack_material()
         self._unpack_plotting()
+        self._unpack_loading()
 
-        if self.SHELLS in self._config:
-            self.shells = ShellsConfig(self._config[self.SHELLS])
-        else:
-            self._unpack_laminate()
-            self._unpack_loading()
-        
         return None
     
     def _unpack_settings(self):
-
-        factory_map = {
-            "failure_criteria": FailureCriteriaFactory(),
-            "layering_strategy": LayeringStrategyFactory(),
-            "strain_computers": StrainComputerFactory(),
-            "failure_strategies": FailureStrategyInitialiserFactory(),
-            "material_degrader": MaterialDegraderFactory(),
-        }
-
         self.settings = SettingsConfig(
-            self._config.get(self.SETTINGS), factory_map=factory_map
+            self._config.get(self.SETTINGS),
+            layering_strategy_factory=LayeringStrategyFactory(),
+            strain_computer_factory=StrainComputerFactory(),
         )
-        return 
+
+        return  self.settings
     
     def _unpack_geometry(self):
         self.geometry = GeometryConfig(self._config.get(self.GEOMETRY))
@@ -130,6 +105,13 @@ class CompositeCylinderConfig(CLTConfig):
     
     def _unpack_plotting(self):
         self.plotting = PlottingConfig(self._config.get(self.PLOTTING))
+
+        return self.plotting
+
+    def _unpack_loading(self):        
+        self.loading = VesselLoadingConfig(self._config.get(self.LOADING))
+
+        return self.loading
 
     def create_analysers(self)  -> dict[str, FailureAnalyser]:
         return {
@@ -146,9 +128,6 @@ class CompositeCylinderConfig(CLTConfig):
             for computer in self.settings.strain_computers
             for failure_strategy in self.settings.failure_strategies
         }
-    
-    def _unpack_loading(self):
-        self.loading = VesselLoadingConfig(self._config.get(self.LOADING))
 
 # TODO: Good morning Victor :)
 # * refactor the figure classes, make a FigureSettings class or something
