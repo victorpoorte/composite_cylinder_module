@@ -2,7 +2,7 @@
 import os
 import numpy as np
 
-from classical_laminate_theory.layer import create_complete_layers, layer_to_laminate_layer
+from classical_laminate_theory.layer import layer_to_laminate_layer
 from src.composite_cylinder_module.config_utils import CompositeCylinderConfig
 from my_plotting import SingleLine, SingleFigure, Axis
 
@@ -14,25 +14,12 @@ def main(config_dict: str):
 
     config = CompositeCylinderConfig(config_dict)
 
-    # Define vessel loading
-    loading = config.loading.load
-
-    vessel_factory = VesselFactory()
-
     # This could be a location to include the layering strategy
-    layers = create_complete_layers(
-        config.laminate.angles,
-        config.geometry.thickness,
-        config.material.material,
-        config.laminate.degrees,
-    )
-    tube = vessel_factory.create_vessel(config.geometry.inner_radius, layers)
+    layers = config.layers_builder.build()
+    tube = VesselFactory().create_vessel(config.geometry.inner_radius, layers)
 
     # Range for radius plotting and data point sampling
-    solution = tube.compute_solution_vector(loading)
-
-    line_initialiser = SingleLine
-    figure_initialiser = SingleFigure
+    solution = tube.compute_solution_vector(config.loading.default)
 
     radii = np.linspace(tube.inner_radius, tube.outer_radius, num=100)
 
@@ -44,7 +31,7 @@ def main(config_dict: str):
         i, tube_layer = tube.get_layers(radius)
         laminate_layer = laminate_layers[i]
         global_strain = tube_layer.compute_global_strain_vector(
-            radius, i, solution, config.loading.load.temperature_delta
+            radius, i, solution, config.loading.default.temperature_delta
         )
 
         global_stresses[:, j] = (
@@ -52,6 +39,9 @@ def main(config_dict: str):
         )
 
     # Plotting
+    line_initialiser = SingleLine
+    figure_initialiser = SingleFigure
+
     x_values = (radii - tube.inner_radius) / (
         tube.outer_radius - tube.inner_radius
     )

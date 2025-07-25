@@ -1,22 +1,23 @@
 settings:
-  layering_strategy: "Wound"
   strain_computers: "thick_walled_linear"
   failure_criteria: "Puck"
   failure_strategies: "first_ply_failure"
 
 geometry:
   inner_radius: 1.0
-  thickness:
-    min: 0.0001
-    max: 0.3
-    step: 0.0025
 
 laminate:
+  material_names: T300/N5208
+  layering_strategy: "Wound"
   degrees: True
   angles:
     min: 0
     max: 90
     step: 1
+  layer_thicknesses:
+    min: 0.0001
+    max: 0.3
+    step: 0.0025
 
 material: T300/N5208
 

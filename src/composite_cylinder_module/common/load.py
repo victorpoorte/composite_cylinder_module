@@ -6,11 +6,11 @@ import numpy as np
 
 @dataclass
 class Load:
-    inner_pressure: float
-    outer_pressure: float
-    axial_load: float
-    operating_temperature: float
-    reference_temperature: float
+    inner_pressure: float = 0
+    outer_pressure: float = 0
+    axial_load: float = 0
+    operating_temperature: float = 0
+    reference_temperature: float = 0
 
     def __post_init__(self):
 

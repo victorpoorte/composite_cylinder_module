@@ -2,7 +2,7 @@
 
 import os
 
-from classical_laminate_theory.layer import create_complete_layers, layer_to_laminate_layer
+from classical_laminate_theory.layer import layer_to_laminate_layer
 from src.composite_cylinder_module.config_utils import CompositeCylinderConfig
 from src.composite_cylinder_module.vessel_analysis import run_from_yaml
 from src.composite_cylinder_module.strain_computers.thick_walled import compute_through_thickness_strains, VesselFactory
@@ -18,15 +18,10 @@ def main(config_dict: dict):
 
     config = CompositeCylinderConfig(config_dict)
 
-    layers = create_complete_layers(
-        config.laminate.angles,
-        config.geometry.thickness,
-        config.material.material,
-        config.laminate.degrees
-    )
+    layers = config.layers_builder.build()
 
     # Define loading
-    loading = config.loading.load
+    loading = config.loading.default
 
     # Create vessel
     vessel_factory = VesselFactory()
@@ -66,7 +61,7 @@ def main(config_dict: dict):
 
     figure: SingleFigure = add_fe_data_to_plot(
         fe_strains,
-        config.laminate.angles,
+        config.laminate.default.angles,
         figure,
         SingleLine,
     )

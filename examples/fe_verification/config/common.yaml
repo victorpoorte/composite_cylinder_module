@@ -1,19 +1,14 @@
-loading:
-  inner_pressure: 0
-  outer_pressure: 0
-  operating_temperature: 0
-  reference_temperature: 0
-  axial_load: 0
-
 laminate:
+  layering_strategy: "Laminated"
+  material_names: "T300/934"
   degrees: True
   symmetric: True
+  layer_thicknesses: 0.0005
 
 material: "T300/934"
 
 geometry:
   inner_radius: 0.05
-  thickness: 0.0005
   degrees: True
 
 plotting:

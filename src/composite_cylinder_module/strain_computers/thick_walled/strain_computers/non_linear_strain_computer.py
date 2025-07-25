@@ -5,7 +5,8 @@ from typing import Protocol
 
 import numpy as np
 
-from classical_laminate_theory.layer import create_complete_layers
+from classical_laminate_theory.layer import Layer
+
 from ..non_linear_solution_methods.non_linear_solution_methods.convergence_checkers import ForceResidualConvergence
 from ..non_linear_solution_methods.non_linear_solution_methods.newton_raphson_with_residuals import NewtonRaphsonWithResiduals
 from .thick_tube_strain_computer_protocol import ThickWalledStrainComputer
@@ -65,11 +66,11 @@ class LayeringStrategy(Protocol):
     ...
 
 
-class Layer(Protocol):
-    thickness: float
-    degrees: bool
-    rotation: float
-    lamina: Lamina
+# class Layer(Protocol):
+#     thickness: float
+#     degrees: bool
+#     rotation: float
+#     lamina: Lamina
 
 
 class NoneLinearSolutionMethod(Protocol):
@@ -363,11 +364,12 @@ def update_tube(
         for layer, strain, degrees in zip(layers, global_strains, degrees)
     ]
     materials = [layer.lamina for layer in layers]
-    new_layers = create_complete_layers(
-        updated_winding_angles, updated_thicknesses, materials, degrees
-    )
-
-    return vessel_factory.create_vessel(updated_radius, new_layers)
+    updated_layers = [
+        Layer(material, thickness, angle, degree)
+        for material, thickness, angle, degree
+        in zip(materials, updated_thicknesses, updated_winding_angles, degrees)
+    ]
+    return vessel_factory.create_vessel(updated_radius, updated_layers)
 
 
 def main():

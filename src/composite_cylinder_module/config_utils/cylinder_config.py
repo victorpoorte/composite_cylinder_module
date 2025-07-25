@@ -1,10 +1,20 @@
 from dataclasses import dataclass
-from classical_laminate_theory.config_utils.config import CLTConfig, _min_max_step_dict_to_array
+from classical_laminate_theory.config_utils.config import CLTConfig, _min_max_step_dict_to_array, Sweepable
 from classical_laminate_theory.config_utils.config import SettingsConfig
 
 from ..common import Load, LayeringStrategyFactory
 from classical_laminate_theory.failure_analysis.failure_analyser import FailureAnalyser
 from ..strain_computers import PressureVesselStrainComputerAdapter, StrainComputerFactory
+
+
+def _unpack_item(hoop_thickness):
+    if isinstance(hoop_thickness, dict):
+        hoop_thickness = _min_max_step_dict_to_array(hoop_thickness)
+        return hoop_thickness
+
+    return hoop_thickness
+    
+
 
 @dataclass
 class GeometryConfig:
@@ -16,63 +26,25 @@ class GeometryConfig:
 
     def __post_init__(self):
         self._unpack_radius()
-        self._unpack_thickness()
-        self._unpack_hoop_thickness()
 
     def _unpack_radius(self):
-        self.inner_radius = self._config.get(self.INNER_RADIUS)
+        self.inner_radius = _unpack_item(self._config.get(self.INNER_RADIUS))
 
         return self.inner_radius
-
-    def _unpack_thickness(self):
-        self.thickness = self._config.get(self.THICKNESS)
-
-        if isinstance(self.thickness, float):
-            return self.thickness
-        
-        if isinstance(self.thickness, dict):
-            self.thickness = _min_max_step_dict_to_array(self.thickness)
-
-            return self.thickness
-        
-    def _unpack_hoop_thickness(self):
-        self.hoop_thickness = self._config.get(self.HOOP_THICKNESS)
-
-        if isinstance(self.hoop_thickness, float):
-            return self.hoop_thickness
-        
-        if isinstance(self.hoop_thickness, dict):
-            self.hoop_thickness = _min_max_step_dict_to_array(self.hoop_thickness)
-
-            return self.hoop_thickness
+    
         
 @dataclass
-class VesselLoadingConfig:
+class VesselLoadingConfig(Sweepable):
     _config: dict
 
-    # Sometimes the loads for the inner and outer vessel are defined
-    INNER = "inner"
-    OUTER = "outer"
-
     def __post_init__(self):
+        super().__post_init__()
+        self.loads = [Load(**cfg) for cfg in self._config if cfg is not None]
 
-        if self._is_inner_and_outer_loads():
-            self._unpack_inner_and_outer_loads()
+    @property
+    def values(self):
+        return self.loads
 
-            return None
-        
-        self._unpack_single_load()
-
-    def _unpack_single_load(self):
-        if self._config is not None:
-            self.load = Load(**self._config)
-
-    def _unpack_inner_and_outer_loads(self):
-        self.inner = Load(**self._config[self.INNER])
-        self.outer = Load(**self._config[self.OUTER])
-
-    def _is_inner_and_outer_loads(self):
-        return self.INNER in self._config and self.OUTER in self._config
 
 @dataclass
 class PlottingConfig:
@@ -96,25 +68,27 @@ class PlottingConfig:
         self.display_failure_colours = self._config.get(self.DISPLAY_FAILURE_COLOURS, False)
         self.display_failure_transitions = self._config.get(self.DISPLAY_FAILURE_TRANSITIONS, False)
 
+
 class CompositeCylinderConfig(CLTConfig):
     GEOMETRY = "geometry"
     PLOTTING = "plotting"
 
     def __post_init__(self):
         super().__post_init__()
-
         self._unpack_geometry()
         self._unpack_plotting()
+        self._unpack_loading()
+
         return None
     
     def _unpack_settings(self):
-
         self.settings = SettingsConfig(
             self._config.get(self.SETTINGS),
-            layering_factory=LayeringStrategyFactory(),
-            strain_computer_factory=StrainComputerFactory()
+            layering_strategy_factory=LayeringStrategyFactory(),
+            strain_computer_factory=StrainComputerFactory(),
         )
-        return 
+
+        return  self.settings
     
     def _unpack_geometry(self):
         self.geometry = GeometryConfig(self._config.get(self.GEOMETRY))
@@ -123,6 +97,13 @@ class CompositeCylinderConfig(CLTConfig):
     
     def _unpack_plotting(self):
         self.plotting = PlottingConfig(self._config.get(self.PLOTTING))
+
+        return self.plotting
+
+    def _unpack_loading(self):        
+        self.loading = VesselLoadingConfig(self._config.get(self.LOADING))
+
+        return self.loading
 
     def create_analysers(self)  -> dict[str, FailureAnalyser]:
         return {
@@ -139,9 +120,6 @@ class CompositeCylinderConfig(CLTConfig):
             for computer in self.settings.strain_computers
             for failure_strategy in self.settings.failure_strategies
         }
-    
-    def _unpack_loading(self):
-        self.loading = VesselLoadingConfig(self._config.get(self.LOADING))
 
 # End
         
