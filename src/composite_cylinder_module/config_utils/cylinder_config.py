@@ -1,15 +1,14 @@
 import itertools
 
 from dataclasses import dataclass
-from classical_laminate_theory.config_utils.config import CLTConfig, _min_max_step_dict_to_array, Sweepable
-from classical_laminate_theory.config_utils.config import SettingsConfig
-from classical_laminate_theory.failure_criteria.factory import FailureCriteriaFactory
-from classical_laminate_theory.failure_analysis.failure_strategy import FailureStrategyInitialiserFactory
-from classical_laminate_theory.material_degraders.factory import MaterialDegraderFactory
+from classical_laminate_theory.config_utils.config import CLTConfig, _min_max_step_dict_to_array, Sweepable, SettingsConfig, MaterialConfig
+from classical_laminate_theory.material_degraders.degrader_protocol import MaterialDegrader
 
 from ..common import Load, LayeringStrategyFactory, TankGeometry
 from classical_laminate_theory.failure_analysis.failure_analyser import FailureAnalyser
 from ..strain_computers import PressureVesselStrainComputerAdapter, StrainComputerFactory
+
+from my_plotting import Axis
 
 
 def _unpack_item(hoop_thickness):
@@ -52,8 +51,26 @@ class VesselLoadingConfig(Sweepable):
 
 
 @dataclass
-class PlottingConfig:
+class AxisConfig:
     _config: dict
+
+    def to_axis(self) -> Axis:
+        return Axis(**self._config)
+
+
+@dataclass
+class PlotConfig:
+    title: str
+    x: AxisConfig
+    y: AxisConfig
+    levels: list[float] | None = None
+    display_failure_colours: bool = False
+    display_failure_transitions: bool = False
+
+
+@dataclass
+class PlottingConfig(Sweepable):
+    _config: list[dict]
 
     AXIS = "axis"
     X = "x"
@@ -63,15 +80,33 @@ class PlottingConfig:
     DISPLAY_FAILURE_TRANSITIONS = "display_failure_transitions"
 
     def __post_init__(self):
+        super().__post_init__()
+
         if self._config is None:
             return None
+        
+        self.plots = [self._parse_plot(plot) for plot in self._config]
 
-        self.axis: dict = self._config.get(self.AXIS, {})
-        self.x = self.axis.get(self.X)
-        self.y = self.axis.get(self.Y)
-        self.levels = self._config.get(self.LEVELS)
-        self.display_failure_colours = self._config.get(self.DISPLAY_FAILURE_COLOURS, False)
-        self.display_failure_transitions = self._config.get(self.DISPLAY_FAILURE_TRANSITIONS, False)
+    @property
+    def values(self) -> list[PlotConfig]:
+        return self.plots
+
+    def _parse_plot(self, plot: dict) -> PlotConfig:
+        if plot is None: return None
+
+        axis: dict = plot.get(self.AXIS)
+        return PlotConfig(
+            plot.get("title", ""),
+            AxisConfig(axis.get(self.X)),
+            AxisConfig(axis.get(self.Y)),
+            levels = plot.get(self.LEVELS),
+            display_failure_colours=plot.get(self.DISPLAY_FAILURE_COLOURS, False),
+            display_failure_transitions=plot.get(self.DISPLAY_FAILURE_TRANSITIONS, False),
+        )
+    
+    def get_plot(self, index: int = 0) -> PlotConfig:
+        return self.plots[index]
+
 
 
 class CompositeCylinderConfig(CLTConfig):
@@ -128,36 +163,53 @@ class CompositeCylinderConfig(CLTConfig):
             for computer in self.settings.strain_computers
             for failure_strategy in self.settings.failure_strategies
         }
+    
+    def get_analyser(self):
+        analysers = self.create_analysers()
+        if len(analysers) != 1: raise ValueError("Length analysers != 1, get method invalid")
+        return analysers[""]
 
-# TODO: Good morning Victor :)
-# * refactor the figure classes, make a FigureSettings class or something
-# * refactor the Settings classes, should also be done in CLT
-# * refactor the general config classes
-
-# TODO: this here under needs complete reshaping, see chat
-
+    
 @dataclass
-class ShellConfig:
-    geometry: GeometryConfig
-    laminate: LaminateConfig
-    loading: VesselLoadingConfig
-
-    @classmethod
-    def from_dict(cls, config: dict):
-        return cls(
-            geometry=GeometryConfig(config.get("geometry", {})),
-            loading=VesselLoadingConfig(config.get("loading", {})),
-            laminate=LaminateConfig(config.get("laminate", {})),
-        )
-
-
-@dataclass
-class ShellsConfig:
+class TwoVesselConfig:
     _config: dict
 
+    SHELLS = "shells"
+    INNER = "inner"
+    OUTER = "outer"
+    MATERIAL = "material"
+
     def __post_init__(self):
-        self.inner = ShellConfig.from_dict(self._config.get("inner", {}))
-        self.outer = ShellConfig.from_dict(self._config.get("outer", {}))
+        self._unpack_material()
+        self._unpack_outer_shell()
+        self._unpack_inner_shell()
+        self._unpack_plotting()
+
+    def _unpack_plotting(self):
+        self.plotting = PlottingConfig(self._config["plotting"])
+
+    def _unpack_shell(self, shell: str) -> CompositeCylinderConfig:
+        return CompositeCylinderConfig(
+            {**self._config[self.SHELLS][shell], self.MATERIAL: self.material}
+        )
+
+    def _unpack_inner_shell(self) -> CompositeCylinderConfig:
+        self.outer = self._unpack_shell(self.OUTER)
+
+        return self.outer
+
+    def _unpack_outer_shell(self) -> CompositeCylinderConfig:
+        self.inner = self._unpack_shell(self.INNER)
+
+        return self.inner
+
+    def _unpack_material(self) -> dict:
+        self.material = self._config[self.MATERIAL]
+
+        return self.material
+
+    def get_shell(self, shell: str) -> CompositeCylinderConfig:
+        return getattr(self, shell)
 
 # End
         

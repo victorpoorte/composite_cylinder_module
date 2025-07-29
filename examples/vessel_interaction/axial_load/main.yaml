@@ -1,48 +1,41 @@
-settings:
-  failure_criteria:
-    - "Puck"
-  strain_computers: 
-    - "thick_walled_linear"
-  failure_strategies:
-    - "first_ply_failure"
-
 shells:
   inner:
     geometry:
       inner_radius: 1.0
-      thickness: 0.2
     loading:
       inner_pressure: 100.0e+05 # Pa (e+05 corresponds to bar)
-      outer_pressure: 0
-      axial_load: 0
       reference_temperature: 296  # K
       operating_temperature: 4  # K
     laminate:
-      material_name: "IM7/8552"
+      material_names: "IM7/8552"
       layering_strategy: "Wound"
       degrees: True
+      layer_thicknesses: 0.2
       angles:
-        min: 0
-        max: 90
+        min: 0.0
+        max: 90.0
         step: 1.0
+    settings:
+      failure_criteria: "Puck"
+      strain_computers: "thick_walled_linear"
+      failure_strategies: "first_ply_failure"
   outer:
     geometry:
       inner_radius: 1.5
-      thickness: 0.01
     loading:    
-      inner_pressure: 0           # Pa
       outer_pressure: 1.0e+05
-      axial_load: 0
       reference_temperature: 296  # K
       operating_temperature: 296  # K
     laminate:
-      material_name: "IM7/8552"
+      material_names: "IM7/8552"
       layering_strategy: "Wound"
+      layer_thicknesses: 0.03
       degrees: True
-      angles:
-        min: 0
-        max: 90
-        step: 1.0
+      angles: [65]
+    settings:
+      failure_criteria: "Puck"
+      strain_computers: "thick_walled_linear"
+      failure_strategies: "first_ply_failure"
 
 material:
   - name: "IM7/8552"
@@ -66,3 +59,38 @@ material:
           Y_c: -228.0e+06     # Pa
           S: 46.0e+06         # Pa
 
+      - temperature: 4        # K
+        failure:
+          X_t: 1260.0e+06     # Pa
+          X_c: -846.0e+06     # Pa
+          Y_t: 62.0e+06       # Pa
+          Y_c: 388.0e+06      # Pa
+          S: 41.0e+06         # Pa
+
+plotting:
+  - title: Axial Load
+    axis:
+      x:
+        min: 0
+        max: 90
+        step: 10
+        label: Winding Angle [$^\circ$]
+      y:
+        min: -10.0
+        max: 50.0
+        step: 10.0
+        scale: 1.0e-06
+        label: Axial Load [MN]
+  
+  - title: FoS
+    axis:
+      x:
+        min: 0
+        max: 90
+        step: 10
+        label: Winding Angle [$^\circ$]
+      y:
+        min: 0.0
+        max: 4.0
+        step: 0.5
+        label: Factor of Safety [-]

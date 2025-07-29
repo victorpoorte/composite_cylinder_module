@@ -11,11 +11,11 @@ class Load:
     axial_load: float = 0
     operating_temperature: float = 0
     reference_temperature: float = 0
+    factor_tolerance = 1e-3
 
     def __post_init__(self):
 
-        self.factor_tolerance = 1e-3
-        self.attributes = [
+        self.scale_attributes = [
             "inner_pressure",
             "outer_pressure",
             "axial_load",
@@ -39,16 +39,19 @@ class Load:
             self.temperature_delta,
             self.axial_load,
         ]))
+    
+    def to_dict(self) -> dict:
+        return {attr: getattr(self, attr) for attr in self.scale_attributes}
 
     def scale(self, factor: float) -> Load:
         return Load(
-            **{attr: getattr(self, attr) * factor for attr in self.attributes}
+            **{attr: getattr(self, attr) * factor for attr in self.scale_attributes}
         )
 
     def determine_scaling_factor(self, other: Load) -> float:
         factors = [
             getattr(self, attr) / getattr(other, attr)
-            for attr in self.attributes
+            for attr in self.scale_attributes
             if getattr(self, attr) != 0 and getattr(self, attr) is not None
         ]
         if len(factors) == 1:

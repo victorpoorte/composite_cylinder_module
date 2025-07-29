@@ -1,4 +1,4 @@
-
+import numpy as np
 from typing import Protocol, Any
 
 
@@ -40,5 +40,9 @@ class CompositeCylinderConfig(Protocol):
 
     def create_analysers(self) -> dict[str, Analyser]: ...
 
+class Layer: ...
 
+class StrainComputer:
+    def compute_global_strains(self, layers: list[Layer], load: Load) -> np.ndarray:
+        ...
     

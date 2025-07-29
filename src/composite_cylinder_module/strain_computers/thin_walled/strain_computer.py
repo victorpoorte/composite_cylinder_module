@@ -52,7 +52,7 @@ class LaminateLoad(Load):
         )
     
 def load_to_laminate_load(load: Load, radius: float) -> LaminateLoad:
-    return LaminateLoad(**({key: getattr(load, key) for key in load.attributes} | {"radius": radius}))
+    return LaminateLoad(**({key: getattr(load, key) for key in load.scale_attributes} | {"radius": radius}))
 
 
 class ThinWalledVesselStrainComputer(PressureVesselStrainComputer):
