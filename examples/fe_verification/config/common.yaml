@@ -1,25 +1,25 @@
 laminate:
   layering_strategy: "Laminated"
-  material_names: "T300/934"
+  material_names: "IM7-8552"
   degrees: True
-  symmetric: True
-  layer_thicknesses: 0.0005
+  symmetric: False
+  layer_thicknesses: 5.0
 
-material: "T300/934"
+material:
+    name: "IM7-8552"
+    density: 1580.0e-09
+    E1: 161.0e+3
+    E2: 11.4e+3
+    E3: 11.4e+3
+    v12: 0.32
+    v13: 0.44
+    v23: 0.44
+    G12: 5.2e+03
+    G13: 4.0e+03
+    G23: 4.0e+03
+    alpha1: 0.005e-06
+    alpha2: 55.0e-06
 
 geometry:
-  inner_radius: 0.05
+  inner_radius: 500
   degrees: True
-
-plotting:
-  axis:
-    x:
-      min: 0
-      max: 1.0
-      step: 0.2
-      label: R [-]
-    y:
-      min: null
-      max: null     
-      step: null
-      label: Strain [-]

@@ -1,0 +1,26 @@
+include_common: "common.yaml"
+
+laminate:
+  angles: [55, -55, 30, -30]
+  symmetric: True
+
+loading:
+  inner_pressure: 100.0
+  axial_load: 50.0e+03
+  operating_temperature: -500
+
+fe_simulation:
+  path: inner
+
+plotting:
+  axis:
+    x:
+      min: 0
+      max: 1.0
+      step: 0.2
+      label: R [-]
+    y:
+      min: -0.08
+      max: 0.12     
+      step: 0.04
+      label: Strain [-]

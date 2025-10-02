@@ -39,13 +39,14 @@ def main(config_dict: dict):
     )
 
     # Create figure with analytical model results
+    plot_config = config.plotting.plots[0]
     figure = plot_through_thickness_strains(
         x_values,
         local_strains,
         SingleLine,
         SingleFigure,
-        Axis(**config.plotting.x),
-        Axis(**config.plotting.y),
+        plot_config.x.to_axis(),
+        plot_config.y.to_axis(),
     )
 
     # Read FE data for verification and add to plot
