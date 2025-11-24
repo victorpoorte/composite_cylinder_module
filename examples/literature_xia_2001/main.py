@@ -1,6 +1,7 @@
 """Create a script to analyse the pressure state of a thick cylinder"""
 import os
 import numpy as np
+import matplotlib.pyplot as plt
 
 from classical_laminate_theory.layer import layer_to_laminate_layer
 from src.composite_cylinder_module.config_utils import CompositeCylinderConfig
@@ -74,6 +75,8 @@ def main(config_dict: str):
         x_axis,
         Axis(-15, 1, 5, "Stress [MPa]")
     )
+
+    plt.show()
 
     return [figure_1, figure_2, figure_3]
 
