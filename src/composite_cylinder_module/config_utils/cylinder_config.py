@@ -17,7 +17,7 @@ def _unpack_item(hoop_thickness):
         return hoop_thickness
 
     return hoop_thickness
-    
+
 
 
 @dataclass
@@ -35,8 +35,8 @@ class GeometryConfig:
         self.inner_radius = _unpack_item(self._config.get(self.INNER_RADIUS))
 
         return self.inner_radius
-    
-        
+
+
 @dataclass
 class VesselLoadingConfig(Sweepable):
     _config: dict
@@ -66,6 +66,7 @@ class PlotConfig:
     levels: list[float] | None = None
     display_failure_colours: bool = False
     display_failure_transitions: bool = False
+    linewidth: float | None = None  # Line width for plot lines (default uses matplotlib default)
 
 
 @dataclass
@@ -84,7 +85,7 @@ class PlottingConfig(Sweepable):
 
         if self._config is None:
             return None
-        
+
         self.plots = [self._parse_plot(plot) for plot in self._config]
 
     @property
@@ -103,7 +104,7 @@ class PlottingConfig(Sweepable):
             display_failure_colours=plot.get(self.DISPLAY_FAILURE_COLOURS, False),
             display_failure_transitions=plot.get(self.DISPLAY_FAILURE_TRANSITIONS, False),
         )
-    
+
     def get_plot(self, index: int = 0) -> PlotConfig:
         return self.plots[index]
 
@@ -123,7 +124,7 @@ class CompositeCylinderConfig(CLTConfig):
         self._unpack_loading()
 
         return None
-    
+
     def _unpack_settings(self):
         self.settings = SettingsConfig(
             self._config.get(self.SETTINGS),
@@ -132,18 +133,18 @@ class CompositeCylinderConfig(CLTConfig):
         )
 
         return  self.settings
-    
+
     def _unpack_geometry(self):
         self.geometry = GeometryConfig(self._config.get(self.GEOMETRY))
 
         return self.geometry
-    
+
     def _unpack_plotting(self):
         self.plotting = PlottingConfig(self._config.get(self.PLOTTING))
 
         return self.plotting
 
-    def _unpack_loading(self):        
+    def _unpack_loading(self):
         self.loading = VesselLoadingConfig(self._config.get(self.LOADING))
 
         return self.loading
@@ -163,13 +164,13 @@ class CompositeCylinderConfig(CLTConfig):
             for computer in self.settings.strain_computers
             for failure_strategy in self.settings.failure_strategies
         }
-    
+
     def get_analyser(self):
         analysers = self.create_analysers()
         if len(analysers) != 1: raise ValueError("Length analysers != 1, get method invalid")
         return analysers[""]
 
-    
+
 @dataclass
 class TwoVesselConfig:
     _config: dict
@@ -212,4 +213,3 @@ class TwoVesselConfig:
         return getattr(self, shell)
 
 # End
-        
