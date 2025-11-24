@@ -1,5 +1,5 @@
 
-from imp import reload
+from importlib import reload
 import math
 from abc import abstractmethod
 
@@ -39,7 +39,7 @@ class Model(object):
     @property
     def assembly(self):
         return self.model.rootAssembly
-    
+
     @property
     def model(self):
         return mdb.models[self.name]
@@ -75,14 +75,14 @@ class Model(object):
                 failure_loads.fibre_tension,
                 failure_loads.fibre_compression,
                 failure_loads.matrix_tension,
-                failure_loads.matrix_compression, 
-                failure_loads.in_plane_shear, 
+                failure_loads.matrix_compression,
+                failure_loads.in_plane_shear,
                 failure_loads.in_plane_shear
             ), )
         )
 
         return None
-    
+
     def add_thermal_expansion_properties(self, material):
         if material.alpha1 is None or material.alpha2 is None:
             return None
@@ -98,7 +98,7 @@ class Model(object):
             self.assembly.Instance(
                 name=instance_name, part=part.part, dependent=ON
             )
-        
+
         return None
 
     def create_reference_point(self, point_name, coordinates):
@@ -117,7 +117,7 @@ class Model(object):
 
     def create_cylindrical_coordinate_system(self, name, origin, point1, point2):
         self.assembly.DatumCsysByThreePoints(
-            name=name, 
+            name=name,
             coordSysType=CYLINDRICAL,
             origin=origin.unpack,
             point1=point1.unpack,
@@ -138,10 +138,10 @@ class Model(object):
         region2=self.assembly.instances[instance_name].sets[edge_name]
         self.model.Coupling(
             name=constraint_name,
-            controlPoint=region1, 
+            controlPoint=region1,
             surface=region2,
             influenceRadius=WHOLE_SURFACE,
-            couplingType=KINEMATIC, 
+            couplingType=KINEMATIC,
             localCsys=self.get_coordinate_system(coordinate_system),
             **u
         )
@@ -189,33 +189,33 @@ class Model(object):
         region = self.assembly.sets[nodes_set_name]
         self.model.DisplacementBC(
             name=constraint_name,
-            createStepName=step_name, 
+            createStepName=step_name,
             region=region,
             amplitude=UNSET,
             distributionType=UNIFORM,
-            fieldName='', 
+            fieldName='',
             localCsys=self.get_coordinate_system(coordinate_system),
             **u
         )
-    
+
     def create_constrain_from_part_set(self, constraint_name, instance_name, nodes_set_name, u, step_name="Initial", coordinate_system=None):
         region = self.assembly.instances[instance_name].sets[nodes_set_name]
         self.model.DisplacementBC(
             name=constraint_name,
-            createStepName=step_name, 
+            createStepName=step_name,
             region=region,
             amplitude=UNSET,
             distributionType=UNIFORM,
-            fieldName='', 
+            fieldName='',
             localCsys=self.get_coordinate_system(coordinate_system),
             **u
         )
 
     def create_step(self, step_name, previous_step_name="Initial"):
-        # type: (str, str) -> None 
+        # type: (str, str) -> None
         self.model.StaticStep(
             name=step_name,
-            previous=previous_step_name, 
+            previous=previous_step_name,
             maxNumInc=1000,
             initialInc=0.05,
             minInc=1e-08,
@@ -239,11 +239,11 @@ class Model(object):
         )
         self.model.Pressure(
             name=pressure_name,
-            createStepName=step_name, 
+            createStepName=step_name,
             region=region,
             distributionType=UNIFORM,
             field='',
-            magnitude=magnitude, 
+            magnitude=magnitude,
             amplitude=UNSET
         )
 
@@ -256,11 +256,11 @@ class Model(object):
         region = self.assembly.sets[reference_point_name]
         self.model.Moment(
             name=moment_name,
-            createStepName=step_name, 
+            createStepName=step_name,
             region=region,
             cm3=magnitude,
             distributionType=UNIFORM,
-            field='', 
+            field='',
             localCsys=self.get_coordinate_system(coordinate_system)
         )
 
@@ -268,16 +268,16 @@ class Model(object):
 
     def apply_concentrated_force(
         self, load_name, step_name, reference_point_name, value, coordinate_system=None,
-    ):  
+    ):
         # type: (str, str, str, float, str) -> None
         region = (
             self.assembly.sets[reference_point_name]
         )
         self.model.ConcentratedForce(
-            name=load_name, 
+            name=load_name,
             createStepName=step_name,
             region=region,
-            cf2=value, 
+            cf2=value,
             distributionType=UNIFORM,
             field='',
             localCsys=self.get_coordinate_system(coordinate_system)
@@ -288,10 +288,10 @@ class Model(object):
         # Define the initial state
         region = self.assembly.instances[instance_name].sets[set_name]
         self.model.Temperature(
-            name=load_name, 
+            name=load_name,
             createStepName=step_name,
             region=region,
-            distributionType=UNIFORM, 
+            distributionType=UNIFORM,
             crossSectionDistribution=CONSTANT_THROUGH_THICKNESS,
             magnitudes=(magnitude, )
         )
@@ -305,10 +305,10 @@ class Model(object):
             instance_name=instance_name, layup_name=layup_name
         )
         self.model.FieldOutputRequest(
-            name=field_name, 
+            name=field_name,
             createStepName=step_name,
             variables=(
-                'S', 'E', 'LE', 
+                'S', 'E', 'LE',
                 "HSNFCCRT","HSNFTCRT","HSNMCCRT","HSNMTCRT"
             ),
             layupNames=(my_layup, ),
@@ -390,10 +390,10 @@ class TubeModel(Model):
 
     def define_interactions(self):
 
-        # The interaction to be defined in the shell tube model is the 
+        # The interaction to be defined in the shell tube model is the
         # open end of the cylindrical body where normally the end caps
-        # of the pressure vessel are located. This is achieved by 
-        # creating a reference point and connecting the edge nodes to 
+        # of the pressure vessel are located. This is achieved by
+        # creating a reference point and connecting the edge nodes to
         # this reference point
 
         # Create reference point
@@ -418,11 +418,11 @@ class TubeModel(Model):
 
     def define_boundary_conditions(self):
 
-        # The boundary conditions created in the current are the 
+        # The boundary conditions created in the current are the
         # symmetry constraints where the cuts of the tube are made, and
-        # the roller support for the reference point created in the 
+        # the roller support for the reference point created in the
         # interactions method.
-        
+
         #  Apply symmetry boundary conditions
         self.create_symmetry_boundary_condition(
             self.tube.name,
@@ -442,9 +442,9 @@ class TubeModel(Model):
             parts.parts.PartComponents.CONNECTOR.join([parts.parts.PartComponents.NODES, parts.tubes.TubeSets.SYM_Y]),
             y=True,
         )
-        
+
         # Apply roller to loading point
-        u = {   
+        u = {
             "u1": SET, "u2": UNSET, "u3": SET,
             "ur1": SET, "ur2": SET,  "ur3": UNSET
         }
@@ -469,7 +469,7 @@ class TubeModel(Model):
                 self.step_name,
                 loading.pressure
             )
-        
+
         if loading.moment != 0:
             self.apply_moment(
                 loading.moment_name,
@@ -477,15 +477,15 @@ class TubeModel(Model):
                 self.loading_point_name,
                 loading.moment / 2  # The load is to be halved due to symmetry,
             )
-        
-        # The actual extension load is to be halved, as only halve 
+
+        # The actual extension load is to be halved, as only halve
         # the vessel is modelled.
 
         extension_load = loading.extension_load / 2
         # The extension load originating from the pressure loading is
         # added to the load as well.
         extension_load += self.compute_extension_load(loading.pressure)
-        
+
         if extension_load != 0:
             self.apply_concentrated_force(
                 loading.extension_name,
@@ -493,7 +493,7 @@ class TubeModel(Model):
                 self.loading_point_name,
                 extension_load
             )
-        
+
         if loading.initial_temperature is not None and loading.final_temperature is not None:
             self.apply_thermal_field(
                 self.tube.name,
@@ -590,7 +590,7 @@ class TubeModelCylindricalCoordinates(TubeModel):
             u,
             coordinate_system=self.cylindrical_coordinate_system
         )
-    
+
     def create_coordinate_system(self):
         origin = parts.abaqus_sets.Coordinates(0, 0, 0)
         point1 = parts.abaqus_sets.Coordinates(-1, 0, 0)
@@ -601,11 +601,11 @@ class TubeModelCylindricalCoordinates(TubeModel):
 
     def define_boundary_conditions(self):
 
-        # The boundary conditions created in the current are the 
+        # The boundary conditions created in the current are the
         # symmetry constraints where the cuts of the tube are made, and
-        # the roller support for the reference point created in the 
+        # the roller support for the reference point created in the
         # interactions method.
-        
+
         #  Apply symmetry boundary conditions
         self.create_symmetry_boundary_condition(
             self.tube.name,
@@ -628,9 +628,9 @@ class TubeModelCylindricalCoordinates(TubeModel):
             z=True,
             coordinate_system=self.cylindrical_coordinate_system
         )
-        
+
         # Apply roller to loading point
-        u = {   
+        u = {
             "u1": SET, "u2": SET, "u3": UNSET,
             "ur1": SET, "ur2": SET,  "ur3": SET
         }
@@ -639,7 +639,7 @@ class TubeModelCylindricalCoordinates(TubeModel):
         )
 
         # Apply pin to lower symmetry
-        u = {   
+        u = {
             "u1": SET, "u2": SET, "u3": SET,
             "ur1": SET, "ur2": SET,  "ur3": SET
         }
@@ -648,7 +648,7 @@ class TubeModelCylindricalCoordinates(TubeModel):
         )
 
         # Apply no rotation to free end
-        u = {   
+        u = {
             "u1": UNSET, "u2": UNSET, "u3": UNSET,
             "ur1": UNSET, "ur2": SET,  "ur3": UNSET
         }
@@ -662,16 +662,16 @@ class TubeModelCylindricalCoordinates(TubeModel):
 
     def apply_concentrated_force(
         self, load_name, step_name, reference_point_name, value, coordinate_system=None,
-    ):  
+    ):
         # type: (str, str, str, float, str) -> None
         region = (
             self.assembly.sets[reference_point_name]
         )
         self.model.ConcentratedForce(
-            name=load_name, 
+            name=load_name,
             createStepName=step_name,
             region=region,
-            cf3=value, 
+            cf3=value,
             distributionType=UNIFORM,
             field='',
             localCsys=self.get_coordinate_system(coordinate_system)
@@ -696,7 +696,7 @@ class TubeModelCylindricalCoordinates(TubeModel):
                 self.step_name,
                 load
             )
-        
+
         if loading.moment != 0:
             self.apply_moment(
                 loading.moment_name,
@@ -705,15 +705,15 @@ class TubeModelCylindricalCoordinates(TubeModel):
                 loading.moment / 2,  # The load is to be halved due to symmetry
                 self.cylindrical_coordinate_system
             )
-        
-        # The actual extension load is to be halved, as only halve 
+
+        # The actual extension load is to be halved, as only halve
         # the vessel is modelled.
 
         extension_load = loading.extension_load / 2
         # The extension load originating from the pressure loading is
         # added to the load as well.
         extension_load += self.compute_extension_load(loading.pressure)
-        
+
         if extension_load != 0:
             self.apply_concentrated_force(
                 loading.extension_name,
@@ -722,7 +722,7 @@ class TubeModelCylindricalCoordinates(TubeModel):
                 extension_load,
                 self.cylindrical_coordinate_system,
             )
-        
+
         if loading.initial_temperature is not None and loading.final_temperature is not None:
             self.apply_thermal_field(
                 self.tube.name,
