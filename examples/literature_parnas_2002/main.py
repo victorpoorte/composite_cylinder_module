@@ -14,7 +14,7 @@ def main(config: dict):
         config_class.laminate.get_sweep_layering_strategy()
     )
     angles = config_class.laminate.get_sweep_angles()
-    
+
     material = config_class.material.get(
         config_class.laminate.get_sweep_material_name()
         )
@@ -39,12 +39,12 @@ def main(config: dict):
     plot_info = plotting_type_map[plot_type]
     results = plot_info["func"](*plot_info["args"])
 
-    
+    plot_config = config_class.plotting.get_plot()
     return plot_burst_pressure(
         plot_info["x"],
         results,
-        config_class.plotting.x,
-        config_class.plotting.y,
+        plot_config.x._config,
+        plot_config.y._config,
     )
 
 if __name__ == "__main__":
