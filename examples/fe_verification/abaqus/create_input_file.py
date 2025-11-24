@@ -1,4 +1,4 @@
-from imp import reload
+from importlib import reload
 import src.loading
 import src.material
 import src.create_input_file

@@ -8,7 +8,7 @@ Victor Poorte, 2023
 """
 
 from abc import ABCMeta, abstractmethod
-from imp import reload
+from importlib import reload
 
 import models
 import parts.part_factories

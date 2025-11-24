@@ -1,10 +1,10 @@
-from imp import reload
+from importlib import reload
 
-import create_input_file
-import extract_data
-import settings
-import settings_loading_inner
-import settings_loading_outer
+from . import create_input_file
+from . import extract_data
+from . import settings
+from . import settings_loading_inner
+from . import settings_loading_outer
 
 reload(create_input_file)
 reload(extract_data)
