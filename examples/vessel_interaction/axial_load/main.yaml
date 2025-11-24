@@ -3,11 +3,11 @@ shells:
     geometry:
       inner_radius: 1.0
     loading:
-      inner_pressure: 100.0e+05 # Pa (e+05 corresponds to bar)
+      inner_pressure: 450.0e+05 # Pa (e+05 corresponds to bar)
       reference_temperature: 296  # K
       operating_temperature: 4  # K
     laminate:
-      material_names: "IM7/8552"
+      material_names: "T300/934"
       layering_strategy: "Wound"
       degrees: True
       layer_thicknesses: 0.2
@@ -22,12 +22,12 @@ shells:
   outer:
     geometry:
       inner_radius: 1.5
-    loading:    
+    loading:
       outer_pressure: 1.0e+05
       reference_temperature: 296  # K
       operating_temperature: 296  # K
     laminate:
-      material_names: "IM7/8552"
+      material_names: "T300/934"
       layering_strategy: "Wound"
       layer_thicknesses: 0.03
       degrees: True
@@ -38,7 +38,7 @@ shells:
       failure_strategies: "first_ply_failure"
 
 material:
-  - name: "IM7/8552"
+  - name: "T300/934"
     E1: 161.0e+09             # Pa
     E2: 11.4e+09              # Pa
     v12: 0.32                 # -
@@ -50,7 +50,7 @@ material:
     density: 1580.0           # kg/m^3
     p12_negative: 0.3
     p12_positive: 0.3
-    failure: 
+    failure:
       - temperature: 296      # K
         failure:
           X_t: 2747.0e+06     # Pa
@@ -81,7 +81,7 @@ plotting:
         step: 10.0
         scale: 1.0e-06
         label: Axial Load [MN]
-  
+
   - title: FoS
     axis:
       x:
